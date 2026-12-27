@@ -65,7 +65,7 @@ Cada card mostra a arquitetura do projeto em funcionamento. Clique para abrir o 
 
 <picture>
   <source media="(max-width: 600px)" srcset="./assets/perfil/stack-celular.svg">
-  <img src="./assets/perfil/stack.svg" width="100%" alt="Backend: Java, Spring Boot, Spring Security, Spring Data JPA e Maven. Microsserviços e containers: Spring Cloud, Netflix Eureka, OpenFeign, Docker e Kubernetes. Cloud AWS: EC2, Lambda, ECS Fargate, DynamoDB e CloudFormation. Dados e APIs: PostgreSQL, JWT e Swagger/OpenAPI. Entrega: Terraform, GitHub Actions e Git.">
+  <img src="./assets/perfil/stack.svg" width="100%" alt="Backend principal: Java, Spring Boot, Spring Security, Spring Data JPA e Maven. Backend complementar: Node.js, TypeScript, NestJS, Express e Prisma. Microsserviços e containers: Spring Cloud, Netflix Eureka, OpenFeign, Docker e Kubernetes. Cloud AWS: EC2, Lambda, ECS Fargate, DynamoDB e CloudFormation. IA aplicada: Amazon Rekognition, IA e No Code e Antigravity. Dados e APIs: PostgreSQL, JWT e Swagger/OpenAPI. Entrega: Terraform, GitHub Actions e Git.">
 </picture>
 
 ## Contribuições
