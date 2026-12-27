@@ -24,6 +24,9 @@ const DRAWINGS = [
   },
 ];
 
+/** O desenho abre com o buraco negro já em cena, nesta fração da travessia. */
+const OPENING_AT = 0.27;
+
 /** Fração do ciclo em que a estrela é engolida, e em que ela volta a brilhar. */
 const SWALLOWED_AT = 50;
 const RETURNS_AT = 82;
@@ -85,7 +88,7 @@ function drawWeeks(weeks, { width, cycleSeconds }) {
     .map((week, index) => {
       const x = left + index * CELL;
       const arrival = ((x + HOLE_MARGIN) / travel) * cycleSeconds;
-      const delay = arrival - (SWALLOWED_AT / 100) * cycleSeconds - cycleSeconds;
+      const delay = arrival - (SWALLOWED_AT / 100 + OPENING_AT + 1) * cycleSeconds;
       const stars = week.contributionDays.map(({ weekday, contributionLevel }) => {
         const { radius, color } = STAR_BY_LEVEL[contributionLevel];
         const motion = contributionLevel === "NONE" ? "" : ` class="e l${weekday}"`;
@@ -123,7 +126,7 @@ function drawSky({ totalContributions, weeks }, drawing) {
 <style>
 .e{transform-box:fill-box;transform-origin:center;animation-duration:${cycleSeconds}s;animation-timing-function:ease-in;animation-iteration-count:infinite;animation-delay:var(--atraso)}
 ${[0, 1, 2, 3, 4, 5, 6].map(rowKeyframes).join("\n")}
-.buraco{animation:viagem ${cycleSeconds}s linear infinite}
+.buraco{animation:viagem ${cycleSeconds}s linear ${-OPENING_AT * cycleSeconds}s infinite}
 @keyframes viagem{from{transform:translateX(${-HOLE_MARGIN}px)}to{transform:translateX(${width + HOLE_MARGIN}px)}}
 @media(prefers-reduced-motion:reduce){.e{animation:none}.buraco{display:none}}
 </style>
