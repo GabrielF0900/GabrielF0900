@@ -70,4 +70,7 @@ Cada card mostra a arquitetura do projeto em funcionamento. Clique para abrir o 
 
 ## Contribuições
 
-<img src="https://raw.githubusercontent.com/GabrielF0900/GabrielF0900/output/contribuicoes.svg" width="100%" alt="Contribuições do último ano desenhadas como estrelas, que um buraco negro atravessa e engole">
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/GabrielF0900/GabrielF0900/output/contribuicoes-celular.svg">
+  <img src="https://raw.githubusercontent.com/GabrielF0900/GabrielF0900/output/contribuicoes.svg" width="100%" alt="Contribuições do último ano desenhadas como estrelas, que um buraco negro atravessa e engole">
+</picture>

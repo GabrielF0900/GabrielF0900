@@ -2,18 +2,27 @@
  * Desenha as contribuições do último ano como um céu de estrelas,
  * que um buraco negro atravessa e engole. Depois da passagem, as estrelas voltam.
  *
- * Uso: GITHUB_TOKEN=... node scripts/desenhar-contribuicoes.mjs <usuario> <saida.svg>
+ * Uso: GITHUB_TOKEN=... node scripts/desenhar-contribuicoes.mjs <usuario> <pasta-de-saida>
  */
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
 
-const WIDTH = 1692;
 const HEIGHT = 380;
 const CELL = 29;
 const GRID_TOP = 74;
-const CYCLE_SECONDS = 20;
 const HOLE_MARGIN = 260;
+
+/** No celular, só os meses mais recentes cabem com estrelas de tamanho legível. */
+const DRAWINGS = [
+  { file: "contribuicoes.svg", width: 1692, weekCount: 53, cycleSeconds: 20, note: "" },
+  {
+    file: "contribuicoes-celular.svg",
+    width: 820,
+    weekCount: 25,
+    cycleSeconds: 13,
+    note: "Acima, os últimos 6 meses",
+  },
+];
 
 /** Fração do ciclo em que a estrela é engolida, e em que ela volta a brilhar. */
 const SWALLOWED_AT = 50;
@@ -68,15 +77,15 @@ ${RETURNS_AT + 9}%,100%{transform:none;opacity:1}}
 .l${weekday}{animation-name:queda${weekday}}`;
 }
 
-function drawWeeks(weeks) {
-  const left = (WIDTH - (weeks.length - 1) * CELL) / 2;
-  const travel = WIDTH + 2 * HOLE_MARGIN;
+function drawWeeks(weeks, { width, cycleSeconds }) {
+  const left = (width - (weeks.length - 1) * CELL) / 2;
+  const travel = width + 2 * HOLE_MARGIN;
 
   return weeks
     .map((week, index) => {
       const x = left + index * CELL;
-      const arrival = ((x + HOLE_MARGIN) / travel) * CYCLE_SECONDS;
-      const delay = arrival - (SWALLOWED_AT / 100) * CYCLE_SECONDS - CYCLE_SECONDS;
+      const arrival = ((x + HOLE_MARGIN) / travel) * cycleSeconds;
+      const delay = arrival - (SWALLOWED_AT / 100) * cycleSeconds - cycleSeconds;
       const stars = week.contributionDays.map(({ weekday, contributionLevel }) => {
         const { radius, color } = STAR_BY_LEVEL[contributionLevel];
         const motion = contributionLevel === "NONE" ? "" : ` class="e l${weekday}"`;
@@ -96,48 +105,51 @@ const BLACK_HOLE = `<g class="buraco"><g transform="translate(0 ${CENTER_Y}) rot
 <path d="M-112 3A112 21 0 0 0 112 3" fill="none" stroke="#ffe9c9" stroke-opacity=".75" stroke-width="2.5"/>
 </g></g>`;
 
-export function drawSky({ totalContributions, weeks }) {
+function drawSky({ totalContributions, weeks }, drawing) {
+  const { width, weekCount, cycleSeconds, note } = drawing;
   const total = totalContributions.toLocaleString("pt-BR");
+  const textLeft = width > 1000 ? 92 : 62;
+  const noteLine = note ? `<tspan x="${textLeft}" dy="34" font-size="25">${note}</tspan>` : "";
   const title = `${total} contribuições no último ano`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" role="img" aria-label="${title}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${HEIGHT}" width="${width}" height="${HEIGHT}" role="img" aria-label="${title}">
 <title>${title}</title>
 <defs>
-<clipPath id="borda"><rect width="${WIDTH}" height="${HEIGHT}" rx="30"/></clipPath>
+<clipPath id="borda"><rect width="${width}" height="${HEIGHT}" rx="30"/></clipPath>
 <linearGradient id="ceu" x2="1" y2="1"><stop stop-color="#0a1535"/><stop offset=".55" stop-color="#050a18"/><stop offset="1" stop-color="#12082b"/></linearGradient>
 <linearGradient id="disco"><stop stop-color="#e0661a" stop-opacity="0"/><stop offset=".28" stop-color="#ffd9a0"/><stop offset=".55" stop-color="#ffab4d"/><stop offset="1" stop-color="#d9560f" stop-opacity="0"/></linearGradient>
 <radialGradient id="brilho"><stop offset=".25" stop-color="#ff9a3d" stop-opacity=".42"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
 </defs>
 <style>
-.e{transform-box:fill-box;transform-origin:center;animation-duration:${CYCLE_SECONDS}s;animation-timing-function:ease-in;animation-iteration-count:infinite;animation-delay:var(--atraso)}
+.e{transform-box:fill-box;transform-origin:center;animation-duration:${cycleSeconds}s;animation-timing-function:ease-in;animation-iteration-count:infinite;animation-delay:var(--atraso)}
 ${[0, 1, 2, 3, 4, 5, 6].map(rowKeyframes).join("\n")}
-.buraco{animation:viagem ${CYCLE_SECONDS}s linear infinite}
-@keyframes viagem{from{transform:translateX(${-HOLE_MARGIN}px)}to{transform:translateX(${WIDTH + HOLE_MARGIN}px)}}
+.buraco{animation:viagem ${cycleSeconds}s linear infinite}
+@keyframes viagem{from{transform:translateX(${-HOLE_MARGIN}px)}to{transform:translateX(${width + HOLE_MARGIN}px)}}
 @media(prefers-reduced-motion:reduce){.e{animation:none}.buraco{display:none}}
 </style>
 <g clip-path="url(#borda)">
-<rect width="${WIDTH}" height="${HEIGHT}" fill="url(#ceu)"/>
-${drawWeeks(weeks)}
+<rect width="${width}" height="${HEIGHT}" fill="url(#ceu)"/>
+${drawWeeks(weeks.slice(-weekCount), drawing)}
 ${BLACK_HOLE}
 </g>
-<text x="92" y="${HEIGHT - 44}" font-family="Manrope,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="30" fill="#c5d2ec"><tspan fill="#fff" font-weight="600">${total}</tspan> contribuições no último ano</text>
-<rect x="1" y="1" width="${WIDTH - 2}" height="${HEIGHT - 2}" rx="29" fill="none" stroke="#bed4ff" stroke-opacity=".2" stroke-width="2"/>
+<text x="${textLeft}" y="${note ? HEIGHT - 60 : HEIGHT - 44}" font-family="Manrope,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="30" fill="#c5d2ec"><tspan fill="#fff" font-weight="600">${total}</tspan> contribuições no último ano${noteLine}</text>
+<rect x="1" y="1" width="${width - 2}" height="${HEIGHT - 2}" rx="29" fill="none" stroke="#bed4ff" stroke-opacity=".2" stroke-width="2"/>
 </svg>
 `;
 }
 
 async function main() {
-  const [login, output] = process.argv.slice(2);
+  const [login, folder] = process.argv.slice(2);
   const token = process.env.GITHUB_TOKEN;
 
-  if (!login || !output || !token) {
-    throw new Error("Informe o usuário, o arquivo de saída e a variável GITHUB_TOKEN.");
+  if (!login || !folder || !token) {
+    throw new Error("Informe o usuário, a pasta de saída e a variável GITHUB_TOKEN.");
   }
   const calendar = await fetchCalendar(login, token);
-  await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, drawSky(calendar));
+  await mkdir(folder, { recursive: true });
+  await Promise.all(
+    DRAWINGS.map((drawing) => writeFile(join(folder, drawing.file), drawSky(calendar, drawing))),
+  );
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
-}
+await main();
