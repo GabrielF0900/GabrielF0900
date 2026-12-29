@@ -40,7 +40,7 @@ Cada card mostra a arquitetura do projeto em funcionamento. Clique para abrir o 
 
 <picture>
   <source media="(max-width: 600px)" srcset="./assets/perfil/resultados-celular.svg">
-  <img src="./assets/perfil/resultados.svg" width="100%" alt="1 milhão de transações auditadas em 0,309 segundo. 2 zonas de disponibilidade no SafeWallet Core. 80% de redução estimada de custo anual no CityShield. 2 certificações AWS em menos de 30 dias.">
+  <img src="./assets/perfil/resultados.svg" width="100%" alt="1 milhão de transações auditadas em 0,309 segundo. 2 zonas de disponibilidade no SafeWallet Core. 80% de redução estimada de custo anual no CityShield. As 2 primeiras certificações AWS, CLF-C02 e SAA-C03, em menos de 30 dias.">
 </picture>
 
 <details>
@@ -57,8 +57,9 @@ Cada card mostra a arquitetura do projeto em funcionamento. Clique para abrir o 
 ## Certificações
 
 <div align="center">
-  <a href="https://www.credly.com/badges/5b451a38-a517-4e50-bf57-edd91f7fd821/public_url"><img src="./assets/perfil/certificacao-solutions-architect.svg" width="410" alt="AWS Certified Solutions Architect – Associate (SAA-C03). Ver no Credly."></a>
-  <a href="https://www.credly.com/badges/8567f1a6-90af-44cb-b9bb-3a8c377c8295/public_url"><img src="./assets/perfil/certificacao-cloud-practitioner.svg" width="410" alt="AWS Certified Cloud Practitioner (CLF-C02). Ver no Credly."></a>
+  <a href="https://www.credly.com/badges/af59817d-e7ed-4068-88eb-6d99c8670d33/public_url"><img src="./assets/perfil/certificacao-developer.svg" width="272" alt="AWS Certified Developer – Associate (DVA-C03). Ver no Credly."></a>
+  <a href="https://www.credly.com/badges/5b451a38-a517-4e50-bf57-edd91f7fd821/public_url"><img src="./assets/perfil/certificacao-solutions-architect.svg" width="272" alt="AWS Certified Solutions Architect – Associate (SAA-C03). Ver no Credly."></a>
+  <a href="https://www.credly.com/badges/8567f1a6-90af-44cb-b9bb-3a8c377c8295/public_url"><img src="./assets/perfil/certificacao-cloud-practitioner.svg" width="272" alt="AWS Certified Cloud Practitioner (CLF-C02). Ver no Credly."></a>
 </div>
 
 ## Stack
